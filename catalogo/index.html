@@ -718,7 +718,9 @@ const app=initializeApp(window.CYM_FB),auth=getAuth(app),db=getFirestore(app);
 window.CYM_getFotos=async id=>{const s=await getDoc(doc(db,'fotos',String(id)));return s.exists()?s.data().img:null};
 getDocs(collection(db,'cambios')).then(qs=>{const c={};qs.forEach(d=>{c[d.id]=d.data()});window.applyCambios(c)}).catch(()=>{});
 let ed=false;
-onAuthStateChanged(auth,async u=>{if(!u||ed)return;try{if(!(await getDoc(doc(db,'admins',u.uid))).exists())return}catch(er){return}
+const QA=/[?&]anuncios\b/.test(location.search);
+onAuthStateChanged(auth,async u=>{if(ed)return;if(!u){if(QA)import('./anuncios-editor.js').then(a=>a.acceso({auth})).catch(()=>{});return}let adm=false;try{adm=(await getDoc(doc(db,'admins',u.uid))).exists()}catch(er){}
+ if(!adm){if(QA)import('./anuncios-editor.js').then(a=>a.acceso({auth,aviso:'Esa cuenta no es de administrador. Entre con la cuenta del dueño.'})).catch(()=>{});return}
  ed=true;await window.CYM_loadWeb();import('./anuncios-editor.js').then(a=>a.init({db,auth})).catch(()=>{});const m=await import('../editar.js');m.init({db,auth})});
 }
 </script>

@@ -1,6 +1,21 @@
 /* ===== Editor de anuncios del catálogo: solo lo carga el administrador (documento admins/<uid>) =====
    Guarda en Firestore: cambios/anuncios = {list:[...], por, v}. Si ese documento no existe, el catálogo usa anuncios.js. */
 import {doc,setDoc} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+
+/* Entrada para el dueño: se abre con  catalogo/?anuncios  cuando aún no ha iniciado sesión como administrador */
+export function acceso({auth,aviso}){
+ const ov=document.createElement('div');
+ ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9700;display:flex;align-items:center;justify-content:center;padding:14px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+ ov.innerHTML=`<form style="background:#fff;border-radius:18px;max-width:380px;width:100%;padding:18px;color:#111"><b style="font-size:19px">📢 Entrar para hacer anuncios</b><p style="margin:6px 0 12px;color:#555;font-size:14px;line-height:1.35">${aviso||'Use el correo y la clave de su cuenta de administrador.'}</p><input id="adem" type="email" placeholder="Correo" autocomplete="username" style="width:100%;padding:11px;font-size:16px;border:1.5px solid #bbb;border-radius:11px;margin-bottom:8px"><input id="adpw" type="password" placeholder="Clave" autocomplete="current-password" style="width:100%;padding:11px;font-size:16px;border:1.5px solid #bbb;border-radius:11px"><div id="adem2" style="min-height:22px;margin:8px 0;color:#9b1c1c;font-weight:700;font-size:14px"></div><div style="display:flex;gap:8px"><button type="submit" style="height:44px;border:0;border-radius:12px;padding:0 16px;font:800 15px system-ui;background:#1F4E8C;color:#fff">Entrar</button><button type="button" id="adno" style="height:44px;border:0;border-radius:12px;padding:0 16px;font:800 15px system-ui;background:#eee">Cancelar</button></div></form>`;
+ document.body.appendChild(ov);
+ const q=x=>ov.querySelector(x);q('#adno').onclick=()=>ov.remove();
+ q('form').onsubmit=async e=>{e.preventDefault();const m=q('#adem2');m.textContent='Entrando…';
+  try{await signInWithEmailAndPassword(auth,q('#adem').value.trim(),q('#adpw').value);ov.remove()}
+  catch(er){m.textContent='Correo o clave incorrectos. Intente de nuevo.'}};
+ return ov}
+export async function salir(auth){try{await signOut(auth)}catch(e){}}
+
 
 export function init({db,auth}){
 const H=window.CYM_anuncios;if(!H)return;
@@ -127,5 +142,6 @@ async function guardar(L,okMsg){
 function abrir(){LIST=H.get().map(a=>Object.assign({id:uid()},a));MSG='';ov.hidden=false;document.body.style.overflow='hidden';viewList();ov.scrollTop=0}
 function cerrar(){ov.hidden=true;document.body.style.overflow=''}
 bt.onclick=abrir;
+if(/[?&]anuncios\b/.test(location.search))abrir();
 ov.addEventListener('click',e=>{if(e.target===ov)cerrar()});
 }
