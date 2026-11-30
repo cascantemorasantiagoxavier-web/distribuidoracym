@@ -380,6 +380,7 @@ body,section,.page{font-feature-settings:"calt" 0}
 .adg{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;margin:0 -2px}
 .adc{flex:0 0 min(86%,480px);scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:12px;align-items:center;border-radius:20px;padding:22px;color:#fff;background:linear-gradient(135deg,var(--ac),var(--ad));box-shadow:0 6px 18px rgba(20,24,30,.16)}
 .adc:not(:has(.adph)){grid-template-columns:1fr}
+.addc{margin:0 0 4px;line-height:.9}.addc b{display:block;font:900 var(--dz,64px)/.92 'Inter Display','Inter',sans-serif;letter-spacing:-.035em;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.22);overflow-wrap:anywhere}
 .adbd{display:inline-block;background:#fff;color:var(--ac);font:800 12px 'Inter',sans-serif;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:5px 12px;margin-bottom:10px}
 .adc h3{font:900 22px/1.1 'Inter Display','Inter',sans-serif;letter-spacing:-.01em;text-wrap:balance;overflow-wrap:break-word;hyphens:manual}.adt{min-width:0}
 .adc p{font-size:15px;line-height:1.4;margin-top:8px;opacity:.95}
@@ -616,12 +617,15 @@ function tilesHTML(){return '<div class="wtiles">'+ST.order.map(k=>{const cl=car
  return `<a class="wtile" href="#s-${e(k)}" style="background:${tint(ST.COL[k],.16)};--c:${ST.COL[k]}">${pic?`<img src="${e(pic)}" alt="" loading="lazy">`:'<span class="ni"></span>'}<b>${e(ST.LABEL[k])}</b><small>${n} productos</small></a>`}).join('')+'</div>'}
 const FOOT=()=>`<footer class="wfoot wrap">Distribuidora C y M. Catálogo ${YEAR}. <a href="../index.html">Ir a la tienda en línea</a></footer>`;
 function adsHTML(){
+ const colOk=c=>/^#[0-9a-fA-F]{6}$/.test(c||'')?c:'#1F4E8C';
+ const adCard=a=>{const col=colOk(a.c);const card=W.cards.find(c=>c.t===a.t)||W.cards.find(c=>norm(c.t).includes(norm(a.t||'')));const im=a.foto||(card&&card.im)||'';const dt=String(a.d||'').trim(),dl=dt.length,dz=dl<=4?68:dl<=6?48:dl<=9?38:30;
+ return `<article class="adc" style="--ac:${col};--ad:${darken(col,.35)}"><div class="adt">${a.b?`<span class="adbd">${e(a.b)}</span>`:''}${dt?`<div class="addc" style="--dz:${dz}px"><b>${e(dt)}</b></div>`:''}<h3>${e(a.h)}</h3>${a.x?`<p>${e(a.x)}</p>`:''}<button type="button" class="adgo" data-adq="${e(a.q||a.t||a.h)}">Ver producto</button></div>${im?`<div class="adph"><img src="${e(im)}" alt="" loading="lazy"></div>`:''}</article>`};
+ window.CYM_adCard=adCard;
  const SRC=(CAMB&&CAMB.anuncios&&Array.isArray(CAMB.anuncios.list))?CAMB.anuncios.list:(Array.isArray(window.ANUNCIOS)?window.ANUNCIOS:[]);const L=SRC.filter(a=>{if(!a||!a.h||a.pausa)return false;if(a.hasta){const d=new Date(a.hasta+'T23:59:59');if(!isNaN(d)&&d<new Date())return false}return true});
  if(!L.length)return '';
- const colOk=c=>/^#[0-9a-fA-F]{6}$/.test(c||'')?c:'#1F4E8C';
- return `<div class="wrap adsx"><h2 class="ttl">Ofertas y novedades</h2><p class="sub">Productos del momento. Toque uno para verlo en el catálogo.</p><div class="adg">${L.map(a=>{const col=colOk(a.c);const card=W.cards.find(c=>c.t===a.t)||W.cards.find(c=>norm(c.t).includes(norm(a.t||'')));const im=a.foto||(card&&card.im)||'';
- return `<article class="adc" style="--ac:${col};--ad:${darken(col,.35)}"><div class="adt">${a.b?`<span class="adbd">${e(a.b)}</span>`:''}<h3>${e(a.h)}</h3>${a.x?`<p>${e(a.x)}</p>`:''}<button type="button" class="adgo" data-adq="${e(a.q||a.t||a.h)}">Ver producto</button></div>${im?`<div class="adph"><img src="${e(im)}" alt="" loading="lazy"></div>`:''}</article>`}).join('')}</div></div>`}
-window.CYM_anuncios={cards:()=>W.cards,get:()=>(CAMB&&CAMB.anuncios&&Array.isArray(CAMB.anuncios.list))?CAMB.anuncios.list:(Array.isArray(window.ANUNCIOS)?window.ANUNCIOS:[]),set:l=>{CAMB.anuncios={list:l};render()},darken:darken,norm:norm};
+ return `<div class="wrap adsx"><h2 class="ttl">Ofertas y novedades</h2><p class="sub">Productos del momento. Toque uno para verlo en el catálogo.</p><div class="adg">${L.map(adCard).join('')}</div></div>`}
+adsHTML();
+window.CYM_anuncios={card:a=>window.CYM_adCard?window.CYM_adCard(a):'',cards:()=>W.cards,get:()=>(CAMB&&CAMB.anuncios&&Array.isArray(CAMB.anuncios.list))?CAMB.anuncios.list:(Array.isArray(window.ANUNCIOS)?window.ANUNCIOS:[]),set:l=>{CAMB.anuncios={list:l};render()},darken:darken,norm:norm};
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-adq]');if(!b)return;cq.value=b.dataset.adq;route();scrollTo(0,0)});
 function viewHome(){return `<section class="hero"><div class="in"><h1>Catálogo<span>${YEAR}</span></h1>
 <p>${fmtN(ST.NPROD)} productos de ferretería con su código. Búsquelo arriba o entre por sección.</p>
