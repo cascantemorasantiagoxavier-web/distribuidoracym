@@ -99,7 +99,7 @@ function viewForm(){
  <input type="text" id="adq" placeholder="Escriba para buscar: alicate, spray, hidrolavadora…" autocomplete="off" value="${esc(a.t)}"><div class="zres" id="adres" hidden></div>
  <p class="zh" style="margin:4px 0 0">Al elegir un producto, su foto sale en el anuncio y el botón lleva a ese producto.</p>
  <label for="adh">2. Título grande</label><input type="text" id="adh" maxlength="60" placeholder="Ej: 10% de descuento en alicates" value="${esc(a.h)}">
- <label for="adx2">3. Texto corto (opcional)</label><textarea id="adx2" maxlength="140" placeholder="Ej: Solo esta semana. Hasta agotar existencias.">${esc(a.x)}</textarea>
+ <label for="adx2">3. Texto pequeño (opcional)</label><textarea id="adx2" maxlength="600" style="min-height:120px" placeholder="Ej: Solo esta semana. Hasta agotar existencias. Aplica en toda la línea de alicates Truper y Pretul.">${esc(a.x)}</textarea><div id="adcnt" style="font-size:12px;color:#666;text-align:right">${(a.x||'').length} / 600 letras</div>
  <label>4. Etiqueta</label><div class="zchips" id="adb">${BADGES.map(t=>`<button type="button" class="zchip ${a.b===t?'zon':''}" data-b="${esc(t)}">${esc(t)}</button>`).join('')}<button type="button" class="zchip ${!a.b?'zon':''}" data-b="">Sin etiqueta</button></div>
  <label>5. Color</label><div class="zrow" id="adc">${COLS.map(c=>`<button type="button" class="zsw ${a.c===c[0]?'zon':''}" data-c="${c[0]}" style="background:${c[0]}" aria-label="${c[1]}"></button>`).join('')}</div>
  <label for="adhasta">6. Hasta qué día se muestra (opcional)</label><input type="date" id="adhasta" value="${esc(a.hasta)}" min="${today()}">
@@ -109,7 +109,7 @@ function viewForm(){
  <div class="zrow" style="margin-top:10px"><button type="button" class="zbtn zpri" id="adsave">Guardar anuncio</button><button type="button" class="zbtn" id="adback">Cancelar</button></div></div>`;
  const q=s=>ov.querySelector(s),pv=()=>{q('#adpv').innerHTML=prevHTML(a)};pv();
  q('#adx').onclick=cerrar;q('#adback').onclick=()=>{MSG='';viewList()};
- q('#adh').oninput=e=>{a.h=e.target.value;pv()};q('#adx2').oninput=e=>{a.x=e.target.value;pv()};
+ q('#adh').oninput=e=>{a.h=e.target.value;pv()};q('#adx2').oninput=e=>{a.x=e.target.value;q('#adcnt').textContent=a.x.length+' / 600 letras';pv()};
  q('#adhasta').onchange=e=>{a.hasta=e.target.value};
  q('#adb').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;a.b=b.dataset.b;q('#adb').querySelectorAll('.zchip').forEach(x=>x.classList.toggle('zon',x===b));pv()};
  q('#adc').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;a.c=b.dataset.c;q('#adc').querySelectorAll('.zsw').forEach(x=>x.classList.toggle('zon',x===b));pv()};
