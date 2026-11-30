@@ -616,11 +616,12 @@ function tilesHTML(){return '<div class="wtiles">'+ST.order.map(k=>{const cl=car
  return `<a class="wtile" href="#s-${e(k)}" style="background:${tint(ST.COL[k],.16)};--c:${ST.COL[k]}">${pic?`<img src="${e(pic)}" alt="" loading="lazy">`:'<span class="ni"></span>'}<b>${e(ST.LABEL[k])}</b><small>${n} productos</small></a>`}).join('')+'</div>'}
 const FOOT=()=>`<footer class="wfoot wrap">Distribuidora C y M. Catálogo ${YEAR}. <a href="../index.html">Ir a la tienda en línea</a></footer>`;
 function adsHTML(){
- const L=(Array.isArray(window.ANUNCIOS)?window.ANUNCIOS:[]).filter(a=>{if(!a||!a.h)return false;if(a.hasta){const d=new Date(a.hasta+'T23:59:59');if(!isNaN(d)&&d<new Date())return false}return true});
+ const SRC=(CAMB&&CAMB.anuncios&&Array.isArray(CAMB.anuncios.list))?CAMB.anuncios.list:(Array.isArray(window.ANUNCIOS)?window.ANUNCIOS:[]);const L=SRC.filter(a=>{if(!a||!a.h||a.pausa)return false;if(a.hasta){const d=new Date(a.hasta+'T23:59:59');if(!isNaN(d)&&d<new Date())return false}return true});
  if(!L.length)return '';
  const colOk=c=>/^#[0-9a-fA-F]{6}$/.test(c||'')?c:'#1F4E8C';
  return `<div class="wrap adsx"><h2 class="ttl">Ofertas y novedades</h2><p class="sub">Productos del momento. Toque uno para verlo en el catálogo.</p><div class="adg">${L.map(a=>{const col=colOk(a.c);const card=W.cards.find(c=>c.t===a.t)||W.cards.find(c=>norm(c.t).includes(norm(a.t||'')));const im=a.foto||(card&&card.im)||'';
  return `<article class="adc" style="--ac:${col};--ad:${darken(col,.35)}"><div class="adt">${a.b?`<span class="adbd">${e(a.b)}</span>`:''}<h3>${e(a.h)}</h3>${a.x?`<p>${e(a.x)}</p>`:''}<button type="button" class="adgo" data-adq="${e(a.q||a.t||a.h)}">Ver producto</button></div>${im?`<div class="adph"><img src="${e(im)}" alt="" loading="lazy"></div>`:''}</article>`}).join('')}</div></div>`}
+window.CYM_anuncios={cards:()=>W.cards,get:()=>(CAMB&&CAMB.anuncios&&Array.isArray(CAMB.anuncios.list))?CAMB.anuncios.list:(Array.isArray(window.ANUNCIOS)?window.ANUNCIOS:[]),set:l=>{CAMB.anuncios={list:l};render()},darken:darken,norm:norm};
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-adq]');if(!b)return;cq.value=b.dataset.adq;route();scrollTo(0,0)});
 function viewHome(){return `<section class="hero"><div class="in"><h1>Catálogo<span>${YEAR}</span></h1>
 <p>${fmtN(ST.NPROD)} productos de ferretería con su código. Búsquelo arriba o entre por sección.</p>
@@ -718,7 +719,7 @@ window.CYM_getFotos=async id=>{const s=await getDoc(doc(db,'fotos',String(id)));
 getDocs(collection(db,'cambios')).then(qs=>{const c={};qs.forEach(d=>{c[d.id]=d.data()});window.applyCambios(c)}).catch(()=>{});
 let ed=false;
 onAuthStateChanged(auth,async u=>{if(!u||ed)return;try{if(!(await getDoc(doc(db,'admins',u.uid))).exists())return}catch(er){return}
- ed=true;await window.CYM_loadWeb();const m=await import('../editar.js');m.init({db,auth})});
+ ed=true;await window.CYM_loadWeb();import('./anuncios-editor.js').then(a=>a.init({db,auth})).catch(()=>{});const m=await import('../editar.js');m.init({db,auth})});
 }
 </script>
 </body></html>
