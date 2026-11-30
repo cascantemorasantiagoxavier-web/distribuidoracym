@@ -461,7 +461,7 @@ function card_html(c,col,tcol){const L=c.L,n=L.length,sl=c.slots,pid=L[0].id;
 const footer=(num,col)=>`<div class="foot" style="background:${col};color:${oncol(col)}"><span>Distribuidora C y M · Catálogo ${YEAR}</span><span class="pn" style="color:${textcol(col)}">${num}</span></div>`;
 
 /* ---------- datos actuales (catálogo + cambios de la tienda) ---------- */
-let CAMB={},FOTO={};
+let CAMB={},FOTO={},CARDS=null;
 window.CYM_FOTO=FOTO;
 function buildCards(){
  const P=CAMB.productos||{},F=CAMB.fotos||{},N=CAMB.nuevos||{},S=CAMB.secciones||{};
@@ -499,7 +499,7 @@ const sing=w=>w.length>4?norm(w).replace(/(es|s)$/,''):norm(w);
 function natCmp(a,b){const A=a.split(/(\d+)/),B=b.split(/(\d+)/);for(let i=0;i<Math.min(A.length,B.length);i++){if(A[i]===B[i])continue;if(i%2){return (+A[i])-(+B[i])||(A[i]<B[i]?-1:1)}const x=A[i].toLowerCase(),y=B[i].toLowerCase();if(x!==y)return x<y?-1:1}return A.length-B.length}
 
 function render(){
- const D=buildCards(),{SUBS,COL,LABEL}=D;
+ const D=buildCards(),{SUBS,COL,LABEL}=D;CARDS=D.cards;
  const byKey=new Map();for(const c of D.cards){const k=c.s+'|'+c.u;if(!byKey.has(k))byKey.set(k,[]);byKey.get(k).push(c)}
  const order=D.secs.map(s=>s[0]).filter(k=>SUBS[k]&&SUBS[k].some(sb=>(byKey.get(k+'|'+sb)||[]).length));
  for(const k of order)for(const sb of SUBS[k])for(const c of (byKey.get(k+'|'+sb)||[])){plan(c);c.sub=sb}
@@ -618,14 +618,14 @@ function tilesHTML(){return '<div class="wtiles">'+ST.order.map(k=>{const cl=car
 const FOOT=()=>`<footer class="wfoot wrap">Distribuidora C y M. Catálogo ${YEAR}. <a href="../index.html">Ir a la tienda en línea</a></footer>`;
 function adsHTML(){
  const colOk=c=>/^#[0-9a-fA-F]{6}$/.test(c||'')?c:'#1F4E8C';
- const adCard=a=>{const col=colOk(a.c);const card=W.cards.find(c=>c.t===a.t)||W.cards.find(c=>norm(c.t).includes(norm(a.t||'')));const im=a.foto||(card&&card.im)||'';const dt=String(a.d||'').trim(),dl=dt.length,dz=dl<=4?68:dl<=6?48:dl<=9?38:30;
+ const adCard=a=>{const col=colOk(a.c);const CC=CARDS||W.cards;const card=CC.find(c=>c.t===a.t)||CC.find(c=>norm(c.t).includes(norm(a.t||'')));const im=a.foto||(card&&card.im)||'';const dt=String(a.d||'').trim(),dl=dt.length,dz=dl<=4?68:dl<=6?48:dl<=9?38:30;
  return `<article class="adc" style="--ac:${col};--ad:${darken(col,.35)}"><div class="adt">${a.b?`<span class="adbd">${e(a.b)}</span>`:''}${dt?`<div class="addc" style="--dz:${dz}px"><b>${e(dt)}</b></div>`:''}<h3>${e(a.h)}</h3>${a.x?`<p>${e(a.x)}</p>`:''}<button type="button" class="adgo" data-adq="${e(a.q||a.t||a.h)}">Ver producto</button></div>${im?`<div class="adph"><img src="${e(im)}" alt="" loading="lazy"></div>`:''}</article>`};
  window.CYM_adCard=adCard;
  const SRC=(CAMB&&CAMB.anuncios&&Array.isArray(CAMB.anuncios.list))?CAMB.anuncios.list:(Array.isArray(window.ANUNCIOS)?window.ANUNCIOS:[]);const L=SRC.filter(a=>{if(!a||!a.h||a.pausa)return false;if(a.hasta){const d=new Date(a.hasta+'T23:59:59');if(!isNaN(d)&&d<new Date())return false}return true});
  if(!L.length)return '';
  return `<div class="wrap adsx"><h2 class="ttl">Ofertas y novedades</h2><p class="sub">Productos del momento. Toque uno para verlo en el catálogo.</p><div class="adg">${L.map(adCard).join('')}</div></div>`}
 adsHTML();
-window.CYM_anuncios={card:a=>window.CYM_adCard?window.CYM_adCard(a):'',cards:()=>W.cards,get:()=>(CAMB&&CAMB.anuncios&&Array.isArray(CAMB.anuncios.list))?CAMB.anuncios.list:(Array.isArray(window.ANUNCIOS)?window.ANUNCIOS:[]),set:l=>{CAMB.anuncios={list:l};render()},darken:darken,norm:norm};
+window.CYM_anuncios={card:a=>window.CYM_adCard?window.CYM_adCard(a):'',cards:()=>CARDS||W.cards,get:()=>(CAMB&&CAMB.anuncios&&Array.isArray(CAMB.anuncios.list))?CAMB.anuncios.list:(Array.isArray(window.ANUNCIOS)?window.ANUNCIOS:[]),set:l=>{CAMB.anuncios={list:l};render()},darken:darken,norm:norm};
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-adq]');if(!b)return;cq.value=b.dataset.adq;route();scrollTo(0,0)});
 function viewHome(){return `<section class="hero"><div class="in"><h1>Catálogo<span>${YEAR}</span></h1>
 <p>${fmtN(ST.NPROD)} productos de ferretería con su código. Búsquelo arriba o entre por sección.</p>
